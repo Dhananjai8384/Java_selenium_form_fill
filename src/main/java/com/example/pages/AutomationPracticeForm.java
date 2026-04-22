@@ -90,24 +90,48 @@ public class AutomationPracticeForm {
     }
 
     public void selectHobbies(String hobbies) {
+        try {
+            // Scroll down to hobbies section
+            ((JavascriptExecutor) driver).executeScript("window.scrollBy(0, 300);");
+            Thread.sleep(500);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        
         String[] hobbyList = hobbies.toLowerCase().split(" ");
 
         for (String hobby : hobbyList) {
-            switch (hobby.trim()) {
+            hobby = hobby.trim();
+            By hobbyLocator = null;
+            
+            switch (hobby) {
                 case "sports":
-                    driver.findElement(By.xpath("//label[text()='Sports']")).click();
+                    hobbyLocator = By.xpath("//label[text()='Sports']");
                     break;
-
                 case "reading":
-                    driver.findElement(By.xpath("//label[text()='Reading']")).click();
+                    hobbyLocator = By.xpath("//label[text()='Reading']");
                     break;
-
                 case "music":
-                    driver.findElement(By.xpath("//label[text()='Music']")).click();
+                    hobbyLocator = By.xpath("//label[text()='Music']");
                     break;
-
                 default:
                     System.out.println("Invalid hobby: " + hobby);
+                    continue;
+            }
+            
+            if (hobbyLocator != null) {
+                try {
+                    WebElement label = driver.findElement(hobbyLocator);
+                    // Use JavaScript click if regular click doesn't work
+                    try {
+                        label.click();
+                    } catch (Exception e) {
+                        ((JavascriptExecutor) driver).executeScript("arguments[0].click();", label);
+                    }
+                    Thread.sleep(300);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
             }
         }
     }

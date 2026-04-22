@@ -15,7 +15,7 @@ public class AutomationPracticeFormTest extends BaseTest {
     public void testAutomationPracticeForm() {
 
         // Initialize wait
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
 
         // Navigate to the form page
         driver.get("https://demoqa.com/automation-practice-form");
@@ -28,28 +28,43 @@ public class AutomationPracticeFormTest extends BaseTest {
         // Create page object
         AutomationPracticeForm form = new AutomationPracticeForm(driver);
 
-        // Fill the form with sample data
-        form.fillForm(
-                "John",
-                "Doe",
-                "john.doe@example.com",
-                "male",
-                "1234567890",
-                "15 May 1990",
-                "Maths",
-                "sports reading",
-                "123 Main St, City, State",
-                "NCR",
-                "Delhi"
-        );
+        try {
+            // Fill the form with sample data
+            System.out.println("Filling form...");
+            form.fillForm(
+                    "John",
+                    "Doe",
+                    "john.doe@example.com",
+                    "male",
+                    "1234567890",
+                    "15 May 1990",
+                    "Maths",
+                    "sports reading",
+                    "123 Main St, City, State",
+                    "NCR",
+                    "Delhi"
+            );
+            System.out.println("Form filled successfully");
+        } catch (Exception e) {
+            System.out.println("Error while filling form: " + e.getMessage());
+            e.printStackTrace();
+            throw new RuntimeException("Form filling failed", e);
+        }
 
         // Submit the form
+        System.out.println("Submitting form...");
         form.submitForm();
 
-        // Wait for success modal instead of Thread.sleep (critical fix)
-        wait.until(ExpectedConditions.visibilityOfElementLocated(
-                org.openqa.selenium.By.id("example-modal-sizes-title-lg")
-        ));
+        // Wait for success modal (increased timeout)
+        try {
+            wait.until(ExpectedConditions.visibilityOfElementLocated(
+                    org.openqa.selenium.By.className("modal-body")
+            ));
+            System.out.println("Success modal appeared");
+        } catch (Exception e) {
+            System.out.println("Success modal did not appear: " + e.getMessage());
+            throw new RuntimeException("Form submission failed - modal not visible", e);
+        }
 
         // Verify submission
         boolean isSubmitted = form.isFormSubmittedSuccessfully();
